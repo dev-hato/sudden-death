@@ -9,6 +9,7 @@ on:
       - scripts/dispatch_pr_format_sudden_death/dispatch_pr_format/dispatch_event.ts
       - sudden_death/**
       - .npmrc
+      - LICENSE
       - MANIFEST.in
       - package.json
       - package-lock.json

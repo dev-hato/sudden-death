@@ -14,7 +14,7 @@ name = "koluku"
 dev = [
   "black==26.12.0",
   "pylint==4.2.0",
-  "sqlfluff==4.6.0",
+  "sqlfluff==4.6.1",
   "mypy==2.3.1",
   "flake8==7.5.0",
   "importlib-metadata==10.2.0",

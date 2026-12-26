@@ -31,7 +31,6 @@ def generator(msg: str) -> str:
     messages = msg.split("\n")
     widths = [text_len(message) for message in messages]
     max_width = max(widths)
-    # 上下の枠は全角幅で数え、左右の余白に1個ずつ足す。
     border_width = max_width // 2 + 2
     lines = ["＿" + "人" * border_width + "＿"]
 

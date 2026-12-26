@@ -29,25 +29,18 @@ def generator(msg: str) -> str:
     を作る
     """
     messages = msg.split("\n")
-    length = list(map(text_len, messages))
-    max_length = max(length)
+    widths = [text_len(message) for message in messages]
+    max_width = max(widths)
+    # 上下の枠は全角幅で数え、左右の余白に1個ずつ足す。
+    border_width = max_width // 2 + 2
+    lines = ["＿" + "人" * border_width + "＿"]
 
-    generating = "＿人"
-    for _ in range(max_length // 2):
-        generating += "人"
+    for message, width in zip(messages, widths, strict=True):
+        padding = " " * ((max_width - width) // 2 + 2)
+        lines.append(f"＞{padding}{message}{padding}＜")
 
-    generating += "人＿\n"
-
-    for leng, message in zip(length, messages):
-        padding = " " * ((max_length - leng) // 2)
-        generating += "＞  " + padding + message + padding + "  ＜\n"
-
-    generating += "￣^Y"
-
-    for _ in range(max_length // 2):
-        generating += "^Y"
-    generating += "^Y￣"
-    return generating
+    lines.append("￣" + "^Y" * border_width + "￣")
+    return "\n".join(lines)
 
 
 @click.command()

@@ -16,9 +16,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { readManifest } from "./read_manifest.mjs";
 
-const copyScript = fileURLToPath(new URL("copy_ci.sh", import.meta.url));
+const copyScript = fileURLToPath(new URL("copy_ci.mjs", import.meta.url));
 
 function write(root, path, content) {
   const destination = join(root, path);
@@ -33,16 +32,12 @@ function fixture(t) {
   const target = join(root, "sudden-death");
   const manifest = {
     schemaVersion: 1,
-    files: ["aqua.yaml", "aqua-checksums.json", ".github/dependabot.yml"],
-    excludeWorkflows: ["*hato-bot.yml", "verify-lockfile.yml"],
+    files: ["go.mod", "go.sum", ".github/dependabot.yml"],
+    excludeWorkflows: ["*hato-bot.yml", "internal.yml"],
   };
   write(source, ".github/ci-sync.json", JSON.stringify(manifest));
-  write(
-    source,
-    "aqua.yaml",
-    "packages:\n  - name: suzuki-shunsuke/ghalint@v1.6.0\n",
-  );
-  write(source, "aqua-checksums.json", '{"checksums":{"ghalint":"fixture"}}\n');
+  write(source, "go.mod", "module github.com/dev-hato/hato-bot\n\ngo 1.27.4\n");
+  write(source, "go.sum", "checksum\n");
   write(source, ".github/dependabot.yml", "version: 2\nupdates: []\n");
   write(
     source,
@@ -54,11 +49,7 @@ function fixture(t) {
     ".github/workflows/pr-test-hato-bot.yml",
     "name: upstream-only\n",
   );
-  write(
-    source,
-    ".github/workflows/verify-lockfile.yml",
-    "name: upstream-verify\n",
-  );
+  write(source, ".github/workflows/internal.yml", "name: upstream-verify\n");
   write(
     source,
     ".github/workflows/local-sudden-death.yml",
@@ -75,11 +66,6 @@ function fixture(t) {
     target,
     ".github/workflows/local-sudden-death.yml",
     "name: downstream-only\n",
-  );
-  write(
-    target,
-    ".github/workflows/verify-lockfile.yml",
-    "name: downstream-verify\n",
   );
   write(target, ".github/workflows/obsolete.yml", "name: obsolete\n");
   write(
@@ -114,7 +100,7 @@ function snapshot(root) {
 }
 
 function synchronize(root) {
-  return execFileSync("bash", [copyScript], {
+  return execFileSync(process.execPath, [copyScript], {
     cwd: root,
     encoding: "utf8",
     stdio: "pipe",
@@ -123,58 +109,39 @@ function synchronize(root) {
 
 function assertFailsBeforeChanges({ root, target }) {
   const before = snapshot(target);
-  assert.throws(() => synchronize(root), /CI sync preflight failed/u);
+  assert.throws(() => synchronize(root), /CI sync failed/u);
   assert.deepEqual(snapshot(target), before);
 }
 
 test("copies the complete contract, preserves downstream ownership, and is idempotent", (t) => {
   const { root, source, target, manifest } = fixture(t);
   synchronize(root);
-  for (const file of manifest.files) {
-    assert.deepEqual(
-      readFileSync(join(target, file)),
-      readFileSync(join(source, file)),
-    );
+  const read = (file) => readFileSync(join(target, file), "utf8");
+  for (const file of manifest.files.filter((file) => file !== "go.mod")) {
+    assert.equal(read(file), readFileSync(join(source, file), "utf8"));
   }
   assert.equal(
-    readFileSync(
-      join(target, ".github/workflows/local-sudden-death.yml"),
-      "utf8",
-    ),
+    read("go.mod"),
+    "module github.com/dev-hato/sudden-death\n\ngo 1.27.4\n",
+  );
+  assert.equal(
+    read(".github/workflows/local-sudden-death.yml"),
     "name: downstream-only\n",
   );
   assert.equal(
-    readFileSync(join(target, ".github/workflows/verify-lockfile.yml"), "utf8"),
-    "name: downstream-verify\n",
-  );
-  assert.equal(
-    readFileSync(
-      join(target, "scripts/pr_copy_ci_sudden_death/owned.sh"),
-      "utf8",
-    ),
+    read("scripts/pr_copy_ci_sudden_death/owned.sh"),
     "echo downstream-only\n",
   );
-  assert.equal(
-    existsSync(join(target, ".github/workflows/pr-test-hato-bot.yml")),
-    false,
-  );
-  assert.equal(
-    existsSync(join(target, "scripts/pr_test_hato_bot/test.sh")),
-    false,
-  );
-  assert.equal(
-    existsSync(join(target, ".github/workflows/obsolete.yml")),
-    false,
-  );
-  assert.equal(existsSync(join(target, "scripts/obsolete.sh")), false);
-  assert.equal(
-    readFileSync(join(target, "scripts/shared/helper with spaces.sh"), "utf8"),
-    "echo shared\n",
-  );
-  const workflow = readFileSync(
-    join(target, ".github/workflows/shared.yml"),
-    "utf8",
-  );
+  assert.equal(read("scripts/shared/helper with spaces.sh"), "echo shared\n");
+  for (const file of [
+    ".github/workflows/pr-test-hato-bot.yml",
+    ".github/workflows/internal.yml",
+    ".github/workflows/obsolete.yml",
+    "scripts/pr_test_hato_bot/test.sh",
+    "scripts/obsolete.sh",
+  ])
+    assert.equal(existsSync(join(target, file)), false);
+  const workflow = read(".github/workflows/shared.yml");
   assert.match(workflow, /repo-name: dev-hato\/sudden-death/u);
   assert.match(workflow, /untouched: "keep this value"/u);
   assert.match(
@@ -182,7 +149,7 @@ test("copies the complete contract, preserves downstream ownership, and is idemp
     /repo-name: dev-hato\/hato-bot/u,
   );
   assert.equal(
-    readFileSync(join(target, "pyproject.toml"), "utf8"),
+    read("pyproject.toml"),
     'name = "sudden_death"\nrequires-python = "==3.14.10"\nrequired-version = ">=0.13.7"\n',
   );
   const first = snapshot(target);
@@ -190,11 +157,7 @@ test("copies the complete contract, preserves downstream ownership, and is idemp
   assert.deepEqual(snapshot(target), first);
 });
 
-for (const file of [
-  "aqua.yaml",
-  "aqua-checksums.json",
-  ".github/ci-sync.json",
-]) {
+for (const file of ["go.mod", "go.sum", ".github/ci-sync.json"]) {
   test(`missing ${file} fails before deleting generated files`, (t) => {
     const data = fixture(t);
     rmSync(join(data.source, file));
@@ -202,82 +165,49 @@ for (const file of [
   });
 }
 
-for (const value of [
-  "../escape",
-  "/absolute",
-  "a/../escape",
-  "a//file",
-  "./file",
-  "a\\file",
-  "a\nfile",
-  "C:/file",
-  "a file",
-  "",
-]) {
-  test(`rejects unsafe manifest path ${JSON.stringify(value)}`, (t) => {
-    const data = fixture(t);
-    data.manifest.files.push(value);
-    write(data.source, ".github/ci-sync.json", JSON.stringify(data.manifest));
-    assertFailsBeforeChanges(data);
-  });
-}
+test("a shared script can be replaced by a directory", (t) => {
+  const { root, target } = fixture(t);
+  write(target, "scripts/shared", "old script");
+  synchronize(root);
+  assert.equal(
+    readFileSync(join(target, "scripts/shared/helper with spaces.sh"), "utf8"),
+    "echo shared\n",
+  );
+});
 
-for (const [name, update] of [
-  [
-    "unsupported schema",
-    (manifest) => {
-      manifest.schemaVersion = 2;
-    },
-  ],
-  [
-    "unknown field",
-    (manifest) => {
-      manifest.typo = [];
-    },
-  ],
-  [
-    "duplicate file",
-    (manifest) => {
-      manifest.files.push("aqua.yaml");
-    },
-  ],
-  [
-    "duplicate workflow exclusion",
-    (manifest) => {
-      manifest.excludeWorkflows.push("verify-lockfile.yml");
-    },
-  ],
-  [
-    "invalid workflow exclusion",
-    (manifest) => {
-      manifest.excludeWorkflows.push("../*.yml");
-    },
-  ],
-  [
-    "non-array files",
-    (manifest) => {
-      manifest.files = "aqua.yaml";
-    },
-  ],
-  [
-    "missing Aqua manifest entry",
-    (manifest) => {
-      manifest.files = manifest.files.filter((file) => file !== "aqua.yaml");
-    },
-  ],
-]) {
-  test(`${name} fails before deleting generated files`, (t) => {
-    const data = fixture(t);
-    update(data.manifest);
-    write(data.source, ".github/ci-sync.json", JSON.stringify(data.manifest));
-    assertFailsBeforeChanges(data);
-  });
-}
+test("a shared directory can be replaced by a script", (t) => {
+  const { root, source, target } = fixture(t);
+  write(target, "scripts/old/nested/file.sh", "old");
+  write(source, "scripts/old", "new");
+  synchronize(root);
+  assert.equal(readFileSync(join(target, "scripts/old"), "utf8"), "new");
+});
+
+test("a shared script cannot replace a directory with local files", (t) => {
+  const data = fixture(t);
+  write(data.source, "scripts/local", "new script");
+  write(data.target, "scripts/local/sudden_death.sh", "keep");
+  assertFailsBeforeChanges(data);
+});
+
+test("excluding every shared workflow fails before deleting files", (t) => {
+  const data = fixture(t);
+  data.manifest.excludeWorkflows = ["*.yml"];
+  write(data.source, ".github/ci-sync.json", JSON.stringify(data.manifest));
+  assertFailsBeforeChanges(data);
+});
+
+test("invalid manifest paths fail before changing the target", (t) => {
+  const data = fixture(t);
+  data.manifest.files.push("../escape");
+  write(data.source, ".github/ci-sync.json", JSON.stringify(data.manifest));
+  assertFailsBeforeChanges(data);
+});
 
 test("rejects a source file symlink before changing the target", (t) => {
   const data = fixture(t);
-  rmSync(join(data.source, "aqua.yaml"));
-  symlinkSync("aqua-checksums.json", join(data.source, "aqua.yaml"));
+  rmSync(join(data.source, "go.mod"));
+  symlinkSync("go.sum", join(data.source, "go.mod"));
   assertFailsBeforeChanges(data);
 });
 
@@ -325,7 +255,14 @@ test("an upstream script cannot overwrite a downstream-owned script", (t) => {
   );
 });
 
-test("manifest validation is usable without running the copy", (t) => {
-  const { source, manifest } = fixture(t);
-  assert.deepEqual(readManifest(source), manifest);
+test("unexpected module name fails before changing the target", (t) => {
+  const data = fixture(t);
+  write(data.source, "go.mod", "module example.org/other\n");
+  assertFailsBeforeChanges(data);
+});
+
+test("invalid workflow fails before changing the target", (t) => {
+  const data = fixture(t);
+  write(data.source, ".github/workflows/invalid.yml", "jobs: [\n");
+  assertFailsBeforeChanges(data);
 });

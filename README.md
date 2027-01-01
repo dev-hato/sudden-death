@@ -8,7 +8,7 @@
 
 ## Requirements
 
-- Python 3.14.10
+- Python 3.14.11
 - `uv sync`
 - `npm install`
 

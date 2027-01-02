@@ -2,7 +2,7 @@
 name = "sudden_death"
 version = "0.0.1"
 description = "突然の死(ハリフキダシ)を生成するツール"
-requires-python = "==3.14.10"
+requires-python = "==3.14.11"
 dependencies = [
   "click==8.3.3",
   "pyperclip>=1.11.0",
@@ -13,7 +13,7 @@ name = "koluku"
 [dependency-groups]
 dev = [
   "black==26.12.0",
-  "pylint==4.2.0",
+  "pylint==4.2.1",
   "sqlfluff==4.6.1",
   "mypy==2.3.1",
   "flake8==7.5.0",
@@ -29,7 +29,7 @@ text = "MIT"
 Repository = "https://github.com/koluku/sudden-death"
 
 [tool.uv]
-required-version = ">=0.13.7"
+required-version = ">=0.14.0"
 [[tool.uv.index]]
 url = "https://pypi.flatt.tech/simple/"
 default = true

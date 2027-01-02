@@ -5,7 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/add-to-task-list.yml':
         - 'actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e'
-        - 'dev-hato/actions-add-to-projects@3f6870416d1ebf4eae418af990a83780bdd45f1f'
+        - 'dev-hato/actions-add-to-projects@4a1c261fe457663c1e1e76d72fa6137857153d11'
     '.github/workflows/codeql.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'github/codeql-action@536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
@@ -18,14 +18,14 @@ workflows:
     '.github/workflows/format-json-yml.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e'
-        - 'dev-hato/actions-format-json-yml@184ced0d946b992fe9cfff42cbb3eff0482c185d'
+        - 'dev-hato/actions-format-json-yml@2d621da7ade5908d554657c26425ce4ddc99e327'
     '.github/workflows/ghalint.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5'
         - 'flatt-security/setup-takumi-guard-golang@02545d3425218766aac4dca114dcc3f6eaa0df4a'
     '.github/workflows/github-actions-cache-cleaner.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'dev-hato/github-actions-cache-cleaner@88d68a261462dd5f6f6632adec3fa5cf5466c865'
+        - 'dev-hato/github-actions-cache-cleaner@c40552b7bad94f5e977fa9950f78510b99065a69'
     '.github/workflows/osv-scanner.yml': []
     '.github/workflows/pr-copy-ci-sudden-death.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -52,7 +52,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e'
         - 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
-        - 'dev-hato/actions-update-gitleaks@b60b6389da2fcc6ee592475c592fd62758c9ecfd'
+        - 'dev-hato/actions-update-gitleaks@329383b346cb38b644147f698ad8d7467c0f6dbf'
         - 'flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd'
     '.github/workflows/pr-update-readme-sudden-death.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -98,9 +98,9 @@ dependencies:
         commit: 'sha1-36300bab3f61b84e19f32b6bd26b7897f3c7e951'
         owner_id: 115962839
         repo_id: 846733598
-    'dev-hato/actions-add-to-projects@3f6870416d1ebf4eae418af990a83780bdd45f1f':
-        ref: 'v1.0.15'
-        commit: 'sha1-3f6870416d1ebf4eae418af990a83780bdd45f1f'
+    'dev-hato/actions-add-to-projects@4a1c261fe457663c1e1e76d72fa6137857153d11':
+        ref: 'v1.0.17'
+        commit: 'sha1-4a1c261fe457663c1e1e76d72fa6137857153d11'
         owner_id: 68012105
         repo_id: 526394375
         uses:
@@ -113,23 +113,23 @@ dependencies:
         repo_id: 350720117
         uses:
             - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
-    'dev-hato/actions-format-json-yml@184ced0d946b992fe9cfff42cbb3eff0482c185d':
-        ref: 'v0.0.113'
-        commit: 'sha1-184ced0d946b992fe9cfff42cbb3eff0482c185d'
+    'dev-hato/actions-format-json-yml@2d621da7ade5908d554657c26425ce4ddc99e327':
+        ref: 'v0.0.115'
+        commit: 'sha1-2d621da7ade5908d554657c26425ce4ddc99e327'
         owner_id: 68012105
         repo_id: 515961063
         uses:
             - 'dev-hato/actions-diff-pr-management@b957ca856b3a29dd65b6cd3c932be45ad297f442'
-    'dev-hato/actions-update-gitleaks@b60b6389da2fcc6ee592475c592fd62758c9ecfd':
-        ref: 'v0.0.118'
-        commit: 'sha1-b60b6389da2fcc6ee592475c592fd62758c9ecfd'
+    'dev-hato/actions-update-gitleaks@329383b346cb38b644147f698ad8d7467c0f6dbf':
+        ref: 'v0.0.119'
+        commit: 'sha1-329383b346cb38b644147f698ad8d7467c0f6dbf'
         owner_id: 68012105
         repo_id: 512097687
         uses:
             - 'dev-hato/actions-diff-pr-management@b957ca856b3a29dd65b6cd3c932be45ad297f442'
-    'dev-hato/github-actions-cache-cleaner@88d68a261462dd5f6f6632adec3fa5cf5466c865':
-        ref: 'v0.0.97'
-        commit: 'sha1-88d68a261462dd5f6f6632adec3fa5cf5466c865'
+    'dev-hato/github-actions-cache-cleaner@c40552b7bad94f5e977fa9950f78510b99065a69':
+        ref: 'v0.0.98'
+        commit: 'sha1-c40552b7bad94f5e977fa9950f78510b99065a69'
         owner_id: 68012105
         repo_id: 575637822
         uses:

@@ -40,7 +40,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
           permission-workflows: write
-      - uses: dev-hato/actions-format-json-yml@184ced0d946b992fe9cfff42cbb3eff0482c185d # v0.0.113
+      - uses: dev-hato/actions-format-json-yml@2d621da7ade5908d554657c26425ce4ddc99e327 # v0.0.115
         with:
           github-token: ${{ steps.generate_token.outputs.token || github.token }}
 concurrency:

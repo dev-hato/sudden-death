@@ -29,7 +29,7 @@ def generator(msg: str) -> str:
     を作る
     """
     messages = msg.split("\n")
-    widths = [text_len(message) for message in messages]
+    widths = list(map(text_len, messages))
     max_width = max(widths)
     border_width = max_width // 2 + 2
     lines = ["＿" + "人" * border_width + "＿"]

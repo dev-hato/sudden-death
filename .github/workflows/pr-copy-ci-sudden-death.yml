@@ -24,6 +24,7 @@ jobs:
           fetch-depth: 0
           repository: ${{ github.repository_owner }}/hato-bot
           path: hato-bot
+          ref: develop
           persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -35,7 +36,7 @@ jobs:
       - run: bash "${GITHUB_WORKSPACE}/sudden-death/scripts/pr_copy_ci_sudden_death/pr_copy_ci/npm_ci.sh"
         working-directory: sudden-death
       - name: Copy CI
-        run: bash "${GITHUB_WORKSPACE}/sudden-death/scripts/pr_copy_ci_sudden_death/pr_copy_ci/copy_ci.sh"
+        run: node sudden-death/scripts/pr_copy_ci_sudden_death/pr_copy_ci/copy_ci.mjs
       - name: Copy package.json
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
